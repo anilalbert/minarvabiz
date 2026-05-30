@@ -1,0 +1,123 @@
+import { useState } from "react";
+
+export default function Settings() {
+  const [autoBackup, setAutoBackup] = useState(true);
+  const [driveUrl, setDriveUrl] = useState("");
+  const [email, setEmail] = useState("anilkattakada@gmail.com");
+  const [curPwd, setCurPwd] = useState("••••••••••");
+
+  return (
+    <div style={{padding:24}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:24}}>
+        <div>
+          <div style={{fontSize:22,fontWeight:800,color:"#0f172a",marginBottom:4}}>⚙ System Settings & Database Backup</div>
+          <div style={{fontSize:13,color:"#64748b"}}>Configure Google Drive automated backup ledger sync keys, modify admin passwords, and inspect security rules.</div>
+        </div>
+        <button style={{background:"#f1f5f9",color:"#475569",border:"none",borderRadius:8,padding:"8px 16px",fontSize:13,cursor:"pointer",fontWeight:600}}>Admin Logout</button>
+      </div>
+
+      <div style={{display:"grid",gridTemplateColumns:"1.2fr 1fr",gap:20}}>
+        {/* Left Column */}
+        <div style={{display:"flex",flexDirection:"column",gap:16}}>
+          {/* Google Drive Backup */}
+          <div style={{background:"#fff",borderRadius:12,padding:22,border:"1px solid #e2e8f0"}}>
+            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:18}}>
+              <span>☁</span>
+              <div style={{fontWeight:700,color:"#0f172a",fontSize:14,letterSpacing:0.5}}>GOOGLE DRIVE BACKUP CONFIGURATION</div>
+            </div>
+            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"14px 16px",background:"#f8fafc",borderRadius:10,marginBottom:16}}>
+              <div>
+                <div style={{fontWeight:600,color:"#1e293b",fontSize:13}}>Daily Automated System Backup</div>
+                <div style={{fontSize:11,color:"#64748b",marginTop:2}}>Enable Daily Auto-Backup Ledger Records</div>
+              </div>
+              <div onClick={()=>setAutoBackup(!autoBackup)} style={{width:44,height:24,borderRadius:12,background:autoBackup?"#6366f1":"#d1d5db",cursor:"pointer",position:"relative",transition:"background 0.2s"}}>
+                <div style={{position:"absolute",top:3,left:autoBackup?22:3,width:18,height:18,background:"#fff",borderRadius:"50%",transition:"left 0.2s"}} />
+              </div>
+            </div>
+            <div style={{marginBottom:6,fontSize:11,color:"#94a3b8",fontWeight:600}}>LINKED GOOGLE DRIVE PATH / TARGET FOLDER URL</div>
+            <input value={driveUrl} onChange={e=>setDriveUrl(e.target.value)} placeholder="Paste your shared Google Drive folder URL here..." style={{width:"100%",border:"1px solid #e2e8f0",borderRadius:8,padding:"10px 14px",fontSize:13,boxSizing:"border-box",marginBottom:10,outline:"none"}} />
+            <div style={{fontSize:11,color:"#94a3b8",marginBottom:14}}>Backups generated within Sevenseas management system will sync to this remote Google Drive workspace. Click Save below to apply.</div>
+            <button style={{background:"#6366f1",color:"#fff",border:"none",borderRadius:8,padding:"10px 18px",fontSize:13,fontWeight:600,cursor:"pointer"}}>💾 SAVE DRIVE CONFIGURATION</button>
+          </div>
+
+          {/* Change Password */}
+          <div style={{background:"#fff",borderRadius:12,padding:22,border:"1px solid #e2e8f0"}}>
+            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:16}}>
+              <span>🔑</span>
+              <div style={{fontWeight:700,color:"#0f172a",fontSize:14,letterSpacing:0.5}}>CHANGE ADMIN ACCOUNT PASSWORD</div>
+            </div>
+            <div style={{display:"flex",gap:12}}>
+              <input type="password" value={curPwd} onChange={e=>setCurPwd(e.target.value)} placeholder="Current Password" style={{flex:1,border:"1px solid #e2e8f0",borderRadius:8,padding:"10px 14px",fontSize:13,outline:"none"}} />
+              <button style={{background:"#f1f5f9",color:"#475569",border:"1px solid #e2e8f0",borderRadius:8,padding:"10px 16px",fontSize:12,fontWeight:600,cursor:"pointer"}}>CHANGE PASSWORD</button>
+            </div>
+          </div>
+
+          {/* Recovery Email */}
+          <div style={{background:"#fff",borderRadius:12,padding:22,border:"1px solid #e2e8f0"}}>
+            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
+              <span>✉</span>
+              <div style={{fontWeight:700,color:"#0f172a",fontSize:14,letterSpacing:0.5}}>RECOVERY SETTINGS CONTACT EMAIL</div>
+            </div>
+            <div style={{fontWeight:600,color:"#1e293b",fontSize:14,marginBottom:12}}>Registered Recovery Email</div>
+            <div style={{display:"flex",gap:12}}>
+              <input value={email} onChange={e=>setEmail(e.target.value)} style={{flex:1,border:"1px solid #e2e8f0",borderRadius:8,padding:"10px 14px",fontSize:13,outline:"none"}} />
+              <button style={{background:"#6366f1",color:"#fff",border:"none",borderRadius:8,padding:"10px 16px",fontSize:12,fontWeight:600,cursor:"pointer"}}>SAVE EMAIL</button>
+            </div>
+            <div style={{fontSize:11,color:"#94a3b8",marginTop:8}}>This verification contact email is used to dispatch secure 6-digit confirmation key codes if the administrator password is forgotten.</div>
+          </div>
+        </div>
+
+        {/* Right Column */}
+        <div style={{display:"flex",flexDirection:"column",gap:16}}>
+          {/* Field Application */}
+          <div style={{background:"#fff",borderRadius:12,padding:22,border:"1px solid #e2e8f0"}}>
+            <div style={{fontWeight:700,color:"#0f172a",fontSize:13,letterSpacing:0.5,marginBottom:10}}>📱 FIELD APPLICATION</div>
+            <div style={{fontSize:13,color:"#64748b",marginBottom:4}}>Launch the dedicated, tamper-proof mobile interface designed for site workers, supervisors, and on-site staff.</div>
+            <div style={{fontSize:12,color:"#94a3b8",marginBottom:16}}>Launch the standalone Field Application where workers can mark daily physical site attendance, upload verified check-in selfies, and inspect active wage summaries instantly.</div>
+            <button style={{width:"100%",background:"#10b981",color:"#fff",border:"none",borderRadius:8,padding:"12px",fontSize:13,fontWeight:600,cursor:"pointer"}}>📱 OPEN FIELD APPLICATION ✦</button>
+          </div>
+
+          {/* Manual Backup */}
+          <div style={{background:"#0f172a",borderRadius:12,padding:22,color:"#f1f5f9"}}>
+            <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:12}}>
+              <div style={{width:32,height:32,background:"#1e293b",borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",fontSize:16}}>🗄</div>
+              <div style={{fontWeight:700,fontSize:13,letterSpacing:0.5}}>MANUAL SYSTEM BACKUP RECOVERY</div>
+            </div>
+            <div style={{fontSize:12,color:"#94a3b8",marginBottom:14}}>Create and download an export package containing all business datasets (projects, invoices, employee attendances, and cashbook transactions) safely onto your machine.</div>
+            <div style={{fontSize:12,marginBottom:4}}><span style={{color:"#64748b"}}>Last System Backup:</span> <span style={{color:"#f59e0b",fontWeight:600,marginLeft:8}}>N/A</span></div>
+            <div style={{fontSize:12,marginBottom:16}}><span style={{color:"#64748b"}}>Backup Format:</span> <span style={{color:"#06b6d4",fontWeight:600,marginLeft:8}}>Encrypted JSON</span></div>
+            <button style={{width:"100%",background:"#fff",color:"#0f172a",border:"none",borderRadius:8,padding:"12px",fontSize:13,fontWeight:700,cursor:"pointer"}}>⬇ RUN FULL BACKUP & DOWNLOAD</button>
+          </div>
+
+          {/* Restore */}
+          <div style={{background:"#fff",borderRadius:12,padding:22,border:"1px solid #e2e8f0"}}>
+            <div style={{fontWeight:700,color:"#0f172a",fontSize:13,letterSpacing:0.5,marginBottom:8}}>⬆ RESTORE DATABASE FROM BACKUP FILE</div>
+            <div style={{fontSize:12,color:"#64748b",marginBottom:14}}>You can restore all your recorded data (projects, cashbook entries, employee records, attendance sheet, etc.) using a premium backup JSON file.</div>
+            <div style={{border:"2px dashed #e2e8f0",borderRadius:10,padding:"24px",textAlign:"center",marginBottom:10}}>
+              <div style={{fontSize:20,marginBottom:6}}>⬆</div>
+              <div style={{color:"#6366f1",fontWeight:600,fontSize:13}}>CHOOSE BACKUP FILE</div>
+              <div style={{fontSize:11,color:"#94a3b8"}}>Click to browse your downloaded JSON package</div>
+            </div>
+            <div style={{background:"#fffbeb",border:"1px solid #f59e0b",borderRadius:8,padding:"10px 14px",fontSize:11,color:"#92400e"}}>
+              ⚠ Warning: Restoring a backup overwrites any existing data currently stored in your active system database!
+            </div>
+          </div>
+
+          {/* DB Admin */}
+          <div style={{background:"#fff",borderRadius:12,padding:22,border:"1px solid #e2e8f0"}}>
+            <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:8}}>
+              <span style={{color:"#ef4444"}}>🗄</span>
+              <div style={{fontWeight:700,color:"#0f172a",fontSize:13,letterSpacing:0.5}}>DATABASE ADMINISTRATION & MAINTENANCE</div>
+            </div>
+            <div style={{fontSize:12,color:"#64748b",marginBottom:8}}>Use these administration tools to wipe demo information and initialize clean schedules when ready.</div>
+            <div style={{fontSize:11,color:"#6366f1",marginBottom:14}}>Security & Data Integrity Reminder: Modifying code, updating files, or switching development clients will NOT impact or modify your entered entries. All transactional data is logged live on secure Google Cloud Firestore cloud infrastructure servers.</div>
+            <div style={{display:"flex",gap:10}}>
+              <button style={{flex:1,background:"#ef4444",color:"#fff",border:"none",borderRadius:8,padding:"10px",fontSize:12,fontWeight:600,cursor:"pointer"}}>🔄 CLEAR ALL DATABASE RECORDS</button>
+              <button style={{flex:1,background:"#1e293b",color:"#fff",border:"none",borderRadius:8,padding:"10px",fontSize:12,fontWeight:600,cursor:"pointer"}}>🎭 POPULATE SAMPLE DEMO DATA</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

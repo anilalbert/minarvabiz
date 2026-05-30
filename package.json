@@ -1,0 +1,280 @@
+import { useState } from "react";
+
+const initEmps = [
+  {id:1,name:"Ahmed Al Balushi",role:"Site Supervisor",type:"OWN STAFF",salary:350,dailyRate:13.46,passport:"AB123456",phone:"+968 9123 4567",joining:"2024-01-15",status:"Active"},
+  {id:2,name:"Mohammed Al Rashidi",role:"Mason",type:"OWN STAFF",salary:220,dailyRate:8.46,passport:"MR789012",phone:"+968 9234 5678",joining:"2024-03-01",status:"Active"},
+  {id:3,name:"Rajan Kumar",role:"Helper",type:"OWN STAFF",salary:180,dailyRate:6.92,passport:"RK345678",phone:"+968 9345 6789",joining:"2024-03-01",status:"Active"},
+  {id:4,name:"Suresh Patel",role:"Electrician",type:"OUTSOURCED",salary:250,dailyRate:9.62,passport:"SP901234",phone:"+968 9456 7890",joining:"2024-06-01",status:"Active"},
+  {id:5,name:"Bijoy Thomas",role:"Plumber",type:"OUTSOURCED",salary:240,dailyRate:9.23,passport:"BT567890",phone:"+968 9567 8901",joining:"2024-06-01",status:"Active"},
+];
+
+const months = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+export default function Payroll() {
+  const [tab, setTab] = useState("register");
+  const [emps, setEmps] = useState(initEmps);
+  const [search, setSearch] = useState("");
+  const [typeFilter, setTypeFilter] = useState("ALL STAFF");
+  const [showForm, setShowForm] = useState(false);
+  const [newE, setNewE] = useState({name:"",role:"",type:"OWN STAFF",salary:"",dailyRate:"",passport:"",phone:"",joining:"",status:"Active"});
+  const [attDate, setAttDate] = useState(new Date().toISOString().split("T")[0]);
+  const [attData, setAttData] = useState({});
+  const [month, setMonth] = useState(4);
+  const [year, setYear] = useState(2026);
+  const [payData, setPayData] = useState({});
+
+  const filtered = emps.filter(e =>
+    (typeFilter==="ALL STAFF" || e.type===typeFilter) &&
+    (e.name.toLowerCase().includes(search.toLowerCase()) || e.role.toLowerCase().includes(search.toLowerCase()))
+  );
+
+  const addEmp = () => {
+    if (!newE.name) return;
+    setEmps([...emps, {...newE,id:Date.now(),salary:parseFloat(newE.salary)||0,dailyRate:parseFloat(newE.dailyRate)||0}]);
+    setNewE({name:"",role:"",type:"OWN STAFF",salary:"",dailyRate:"",passport:"",phone:"",joining:"",status:"Active"});
+    setShowForm(false);
+  };
+
+  const getAtt = (empId) => attData[`${empId}-${attDate}`] || {status:"",selfie:"",loc:""};
+  const setAtt = (empId, field, val) => setAttData(prev => ({...prev,[`${empId}-${attDate}`]:{...getAtt(empId),[field]:val}}));
+
+  const getPay = (empId) => payData[`${empId}-${year}-${month}`] || {workDays:26,ot:0,deductions:0,advance:0};
+  const setPay = (empId,field,val) => setPayData(prev => ({...prev,[`${empId}-${year}-${month}`]:{...getPay(empId),[field]:parseFloat(val)||0}}));
+  const calcNet = (emp) => {
+    const p=getPay(emp.id); const d=emp.salary/26;
+    return d*p.workDays + p.ot*(d/8)*1.5 - p.deductions - p.advance;
+  };
+  const totalPayroll = emps.filter(e=>e.status==="Active").reduce((s,e)=>s+calcNet(e),0);
+
+  return (
+    <div style={{padding:24}}>
+      <div style={{marginBottom:20}}>
+        <div style={{fontSize:22,fontWeight:800,color:"#0f172a",marginBottom:4}}>On-site Payroll & Attendance Portal</div>
+        <div style={{fontSize:13,color:"#64748b"}}>Track structural labor forces, log daily calendars, and disburse Omani Rial wages slip bills</div>
+      </div>
+
+      {/* Tabs */}
+      <div style={{display:"flex",gap:2,marginBottom:20,background:"#f1f5f9",borderRadius:10,padding:4,width:"fit-content"}}>
+        {[["register","👤 Employee Register"],["attendance","📅 Daily Attendance Log"],["salary","💳 Salary & Payments"]].map(([t,l]) => (
+          <button key={t} onClick={()=>setTab(t)} style={{padding:"8px 20px",borderRadius:8,border:"none",cursor:"pointer",fontSize:13,fontWeight:600,background:tab===t?"#fff":"transparent",color:tab===t?"#1e293b":"#64748b",boxShadow:tab===t?"0 1px 4px rgba(0,0,0,0.1)":"none"}}>
+            {l} {t==="register"?`(${emps.length})`:""}
+          </button>
+        ))}
+      </div>
+
+      {/* EMPLOYEE REGISTER */}
+      {tab==="register" && (
+        <div>
+          <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:16}}>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search worker name or designation..." style={{flex:1,border:"1px solid #e2e8f0",borderRadius:8,padding:"9px 14px",fontSize:13,outline:"none"}} />
+            {["ALL STAFF","OWN STAFF","OUTSOURCED"].map(f=>(
+              <button key={f} onClick={()=>setTypeFilter(f)} style={{padding:"7px 14px",borderRadius:6,border:"1px solid #e2e8f0",cursor:"pointer",fontSize:12,fontWeight:600,background:typeFilter===f?"#0f172a":"#fff",color:typeFilter===f?"#fff":"#64748b"}}>{f}</button>
+            ))}
+            <button onClick={()=>setShowForm(true)} style={{background:"#6366f1",color:"#fff",border:"none",borderRadius:8,padding:"9px 18px",cursor:"pointer",fontSize:13,fontWeight:600,flexShrink:0}}>+ Register New Employee</button>
+          </div>
+
+          {showForm && (
+            <div style={{background:"#fff",borderRadius:12,padding:20,marginBottom:16,border:"1px solid #e2e8f0"}}>
+              <div style={{fontWeight:700,color:"#0f172a",fontSize:15,marginBottom:16}}>Register New Employee</div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
+                {[["Full Name","name","text"],["Role / Designation","role","text"],["Salary (OMR/month)","salary","number"],["Daily Rate (OMR)","dailyRate","number"],["Passport / Resident Card","passport","text"],["Oman Phone","phone","text"],["Joining Date","joining","date"]].map(([l,k,t])=>(
+                  <div key={k}>
+                    <div style={{fontSize:12,color:"#64748b",marginBottom:4,fontWeight:500}}>{l}</div>
+                    <input type={t} value={newE[k]} onChange={e=>setNewE({...newE,[k]:e.target.value})} style={{width:"100%",border:"1px solid #e2e8f0",borderRadius:8,padding:"9px 12px",fontSize:13,boxSizing:"border-box",outline:"none"}} />
+                  </div>
+                ))}
+                <div>
+                  <div style={{fontSize:12,color:"#64748b",marginBottom:4,fontWeight:500}}>Type</div>
+                  <select value={newE.type} onChange={e=>setNewE({...newE,type:e.target.value})} style={{width:"100%",border:"1px solid #e2e8f0",borderRadius:8,padding:"9px 12px",fontSize:13}}>
+                    <option>OWN STAFF</option><option>OUTSOURCED</option>
+                  </select>
+                </div>
+              </div>
+              <div style={{display:"flex",gap:10,marginTop:14}}>
+                <button onClick={addEmp} style={{background:"#6366f1",color:"#fff",border:"none",borderRadius:8,padding:"9px 18px",cursor:"pointer",fontSize:13,fontWeight:600}}>Register Employee</button>
+                <button onClick={()=>setShowForm(false)} style={{background:"#f1f5f9",color:"#64748b",border:"none",borderRadius:8,padding:"9px 18px",cursor:"pointer",fontSize:13}}>Cancel</button>
+              </div>
+            </div>
+          )}
+
+          <div style={{background:"#fff",borderRadius:12,border:"1px solid #e2e8f0",overflow:"hidden"}}>
+            <table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}>
+              <thead>
+                <tr style={{background:"#f8fafc",borderBottom:"1px solid #e2e8f0"}}>
+                  {["WORKER ID","NAME & DESIGNATION","DAILY RATE","PASSPORT / RESIDENT CARD","STATUS","ACTIONS"].map(h=>(
+                    <th key={h} style={{padding:"11px 18px",textAlign:"left",color:"#64748b",fontWeight:600,fontSize:11,letterSpacing:0.5}}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.length===0 ? (
+                  <tr><td colSpan={6} style={{padding:"40px",textAlign:"center",color:"#94a3b8",fontSize:13}}>No employees found</td></tr>
+                ) : filtered.map((e,i) => (
+                  <tr key={e.id} style={{borderTop:"1px solid #f1f5f9"}}>
+                    <td style={{padding:"13px 18px",color:"#6366f1",fontWeight:700}}>EMP-{String(i+1).padStart(3,"0")}</td>
+                    <td style={{padding:"13px 18px"}}>
+                      <div style={{fontWeight:600,color:"#1e293b"}}>{e.name}</div>
+                      <div style={{fontSize:11,color:"#64748b"}}>{e.role} · <span style={{background:"#f1f5f9",padding:"1px 6px",borderRadius:4}}>{e.type}</span></div>
+                    </td>
+                    <td style={{padding:"13px 18px",color:"#1e293b"}}>OMR {e.dailyRate}/day</td>
+                    <td style={{padding:"13px 18px",color:"#64748b",fontFamily:"monospace",fontSize:12}}>{e.passport}</td>
+                    <td style={{padding:"13px 18px"}}>
+                      <span style={{background:e.status==="Active"?"#ecfdf5":"#fef2f2",color:e.status==="Active"?"#10b981":"#ef4444",borderRadius:20,padding:"3px 10px",fontSize:11,fontWeight:600}}>{e.status}</span>
+                    </td>
+                    <td style={{padding:"13px 18px"}}>
+                      <button style={{background:"#f1f5f9",color:"#64748b",border:"none",borderRadius:6,padding:"5px 12px",cursor:"pointer",fontSize:12}}>Edit</button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* DAILY ATTENDANCE LOG */}
+      {tab==="attendance" && (
+        <div>
+          <div style={{background:"#fff",borderRadius:12,padding:18,marginBottom:16,border:"1px solid #e2e8f0",display:"flex",alignItems:"center",gap:16}}>
+            <div>
+              <div style={{fontSize:11,color:"#64748b",fontWeight:600,marginBottom:4}}>SELECT DATE OF LABOR SHIFT</div>
+              <input type="date" value={attDate} onChange={e=>setAttDate(e.target.value)} style={{border:"1px solid #e2e8f0",borderRadius:8,padding:"8px 12px",fontSize:13}} />
+            </div>
+            <div style={{fontSize:12,color:"#94a3b8"}}>Logged records for current date</div>
+            <div style={{marginLeft:"auto",display:"flex",gap:10}}>
+              <button style={{background:"#6366f1",color:"#fff",border:"none",borderRadius:8,padding:"9px 16px",cursor:"pointer",fontSize:12,fontWeight:600}}>+ Manual Attendance Entry</button>
+              <button onClick={()=>{const now=new Date().toLocaleTimeString();emps.forEach(e=>setAtt(e.id,"status","Present"));}} style={{background:"#10b981",color:"#fff",border:"none",borderRadius:8,padding:"9px 16px",cursor:"pointer",fontSize:12,fontWeight:600}}>✓ Mark All Registered Present</button>
+            </div>
+          </div>
+
+          <div style={{background:"#fff",borderRadius:12,border:"1px solid #e2e8f0",overflow:"hidden"}}>
+            <table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}>
+              <thead>
+                <tr style={{background:"#f8fafc",borderBottom:"1px solid #e2e8f0"}}>
+                  {["WORKER PROFILE DETAILS","OMAN PHONE","CALCULATED SHIFT DAILY STATUS","SELFIE & GEOLOCATION VERIFICATION LOG","ACTIONS"].map(h=>(
+                    <th key={h} style={{padding:"11px 18px",textAlign:"left",color:"#64748b",fontWeight:600,fontSize:11,letterSpacing:0.5}}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {emps.map(e => {
+                  const a = getAtt(e.id);
+                  return (
+                    <tr key={e.id} style={{borderTop:"1px solid #f1f5f9"}}>
+                      <td style={{padding:"13px 18px"}}>
+                        <div style={{fontWeight:600,color:"#1e293b"}}>{e.name}</div>
+                        <div style={{fontSize:11,color:"#64748b"}}>{e.role}</div>
+                      </td>
+                      <td style={{padding:"13px 18px",color:"#64748b",fontSize:12}}>{e.phone}</td>
+                      <td style={{padding:"13px 18px"}}>
+                        <select value={a.status} onChange={ev=>setAtt(e.id,"status",ev.target.value)}
+                          style={{border:"1px solid #e2e8f0",borderRadius:8,padding:"6px 10px",fontSize:12,color:a.status==="Present"?"#10b981":a.status==="Absent"?"#ef4444":"#64748b"}}>
+                          <option value="">— Select —</option>
+                          <option value="Present">Present</option>
+                          <option value="Absent">Absent</option>
+                          <option value="Half Day">Half Day</option>
+                          <option value="Leave">Leave</option>
+                        </select>
+                      </td>
+                      <td style={{padding:"13px 18px",fontSize:11,color:"#94a3b8"}}>{a.selfie?"✅ Selfie captured":"No verification uploaded"}</td>
+                      <td style={{padding:"13px 18px"}}>
+                        <button style={{background:"#f1f5f9",color:"#64748b",border:"none",borderRadius:6,padding:"5px 10px",cursor:"pointer",fontSize:11}}>Log Entry</button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* SALARY & PAYMENTS */}
+      {tab==="salary" && (
+        <div>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:16,marginBottom:20}}>
+            {[
+              {label:"TOTAL GROSS WAGES",value:totalPayroll.toFixed(3),unit:"OMR",sub:"Calculated wages in ledger",color:"#6366f1",icon:"💳"},
+              {label:"OUTSTANDING ADVANCES",value:"0.000",unit:"OMR",sub:"Approved & Pending recovery",color:"#ef4444",icon:"⏱"},
+              {label:"WAGES UNDISBURSED",value:"0.000",unit:"OMR",sub:"Unpaid net salary total",color:"#10b981",icon:"✅"},
+            ].map(c=>(
+              <div key={c.label} style={{background:"#fff",borderRadius:12,padding:20,border:"1px solid #e2e8f0"}}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                  <div>
+                    <div style={{fontSize:10,color:"#64748b",fontWeight:600,letterSpacing:0.8,marginBottom:6}}>{c.label}</div>
+                    <div style={{fontSize:22,fontWeight:800,color:c.color}}>{c.value} <span style={{fontSize:12}}>{c.unit}</span></div>
+                    <div style={{fontSize:11,color:"#94a3b8",marginTop:4}}>{c.sub}</div>
+                  </div>
+                  <div style={{fontSize:24,opacity:0.3}}>{c.icon}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{background:"#fff",borderRadius:12,border:"1px solid #e2e8f0",padding:20,marginBottom:16}}>
+            <div style={{fontSize:12,fontWeight:700,color:"#64748b",letterSpacing:1,marginBottom:14}}>WAGES REGISTRY FILTERS</div>
+            <div style={{display:"flex",gap:12,alignItems:"center",flexWrap:"wrap"}}>
+              <div><div style={{fontSize:11,color:"#94a3b8",marginBottom:4}}>FIND EMPLOYEE</div>
+                <input placeholder="Employee name or class..." style={{border:"1px solid #e2e8f0",borderRadius:8,padding:"8px 12px",fontSize:12,width:160}} /></div>
+              <div><div style={{fontSize:11,color:"#94a3b8",marginBottom:4}}>CYCLE MONTH</div>
+                <select value={month} onChange={e=>setMonth(parseInt(e.target.value))} style={{border:"1px solid #e2e8f0",borderRadius:8,padding:"8px 12px",fontSize:12}}>
+                  {months.map((m,i)=><option key={m} value={i+1}>{m}</option>)}
+                </select></div>
+              <div><div style={{fontSize:11,color:"#94a3b8",marginBottom:4}}>CYCLE YEAR</div>
+                <select value={year} onChange={e=>setYear(parseInt(e.target.value))} style={{border:"1px solid #e2e8f0",borderRadius:8,padding:"8px 12px",fontSize:12}}>
+                  {[2025,2026,2027].map(y=><option key={y}>{y}</option>)}
+                </select></div>
+              <button style={{marginTop:18,background:"#ef4444",color:"#fff",border:"none",borderRadius:8,padding:"9px 14px",fontSize:12,cursor:"pointer",fontWeight:600}}>⬇ Export PDF Ledger</button>
+            </div>
+          </div>
+
+          <div style={{background:"#fff",borderRadius:12,border:"1px solid #e2e8f0",overflow:"auto"}}>
+            <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
+              <thead>
+                <tr style={{background:"#f8fafc",borderBottom:"1px solid #e2e8f0"}}>
+                  {["PAY CYCLE","WORKER INFO","WORKING DAYS","GROSS WAGES","DEDUCTIONS (-)","OLD BALANCE","TOTAL DUE","AMOUNT PAID","REMAINING","STATUS"].map(h=>(
+                    <th key={h} style={{padding:"10px 14px",textAlign:"left",color:"#64748b",fontWeight:600,fontSize:11,letterSpacing:0.4,whiteSpace:"nowrap"}}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {emps.filter(e=>e.status==="Active").map(e => {
+                  const p=getPay(e.id); const net=calcNet(e);
+                  return (
+                    <tr key={e.id} style={{borderTop:"1px solid #f1f5f9"}}>
+                      <td style={{padding:"11px 14px",color:"#6366f1",fontWeight:600,whiteSpace:"nowrap"}}>{months[month-1]} {year}</td>
+                      <td style={{padding:"11px 14px"}}>
+                        <div style={{fontWeight:600,color:"#1e293b"}}>{e.name}</div>
+                        <div style={{fontSize:11,color:"#64748b"}}>{e.role}</div>
+                      </td>
+                      {["workDays","ot","deductions","advance"].map(f=>(
+                        <td key={f} style={{padding:"11px 14px"}}>
+                          <input type="number" value={p[f]} onChange={ev=>setPay(e.id,f,ev.target.value)}
+                            style={{width:60,border:"1px solid #e2e8f0",borderRadius:6,padding:"4px 8px",fontSize:12}} />
+                        </td>
+                      ))}
+                      <td style={{padding:"11px 14px",color:"#64748b"}}>0</td>
+                      <td style={{padding:"11px 14px",color:"#6366f1",fontWeight:700}}>{net.toFixed(3)}</td>
+                      <td style={{padding:"11px 14px",color:"#10b981",fontWeight:700}}>0.000</td>
+                      <td style={{padding:"11px 14px",color:"#f59e0b",fontWeight:700}}>{net.toFixed(3)}</td>
+                      <td style={{padding:"11px 14px"}}>
+                        <span style={{background:"#fef9c3",color:"#854d0e",borderRadius:20,padding:"3px 10px",fontSize:11,fontWeight:600}}>Pending</span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+              <tfoot>
+                <tr style={{borderTop:"2px solid #e2e8f0",background:"#f8fafc"}}>
+                  <td colSpan={6} style={{padding:"12px 14px",fontWeight:700,color:"#0f172a"}}>TOTAL — {months[month-1]} {year}</td>
+                  <td style={{padding:"12px 14px",color:"#6366f1",fontWeight:800,fontSize:14}}>{totalPayroll.toFixed(3)}</td>
+                  <td colSpan={3}></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
